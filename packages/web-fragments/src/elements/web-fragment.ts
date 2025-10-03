@@ -8,6 +8,7 @@ export class WebFragment extends HTMLElement {
 	async connectedCallback() {
 		const fragmentId = this.getAttribute('fragment-id');
 		const fragmentSrc = this.getAttribute('src');
+		const fragmentFallback = this.getAttribute('fallback');
 		let settledFragmentHost = null;
 
 		if (!fragmentId) {
@@ -28,6 +29,7 @@ export class WebFragment extends HTMLElement {
 		// Since fragments will most likely contain other block elements, they should be blocks themselves by default
 		const blockSheet = new CSSStyleSheet();
 		blockSheet.insertRule(':host { display: block; }');
+		blockSheet.insertRule('wf-document { display: none; }');
 		this.shadowRoot?.adoptedStyleSheets.push(blockSheet);
 
 		if (settledFragmentHost) {
@@ -44,6 +46,9 @@ export class WebFragment extends HTMLElement {
 			// Instantiate a new <web-fragment-host> element to fetch the fragment
 			const fragmentHost = document.createElement('web-fragment-host');
 			fragmentHost.setAttribute('fragment-id', fragmentId);
+			if (fragmentFallback) {
+				fragmentHost.setAttribute('fallback', fragmentFallback);
+			}
 			if (fragmentSrc) {
 				fragmentHost.setAttribute('src', fragmentSrc);
 			}

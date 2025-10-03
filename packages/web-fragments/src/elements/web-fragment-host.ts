@@ -16,6 +16,7 @@ export class WebFragmentHost extends HTMLElement {
 
 			const fragmentId = this.getAttribute('fragment-id');
 			const fragmentSrc = this.getAttribute('src') ? this.getAttribute('src') : null;
+			const fragmentFallback = this.getAttribute('fallback') ? this.getAttribute('fallback') : null;
 			const locationSrc = location.pathname + location.search;
 
 			if (!fragmentId) {
@@ -29,11 +30,31 @@ export class WebFragmentHost extends HTMLElement {
 			 */
 			let wfDocumentElement: HTMLElement;
 			let reframedShadowRoot: ShadowRoot;
+			let fallbackElement: HTMLElement | null = null;
 
 			if (!pierced) {
 				wfDocumentElement = document.createElement('wf-document');
 				reframedShadowRoot = this.attachShadow({ mode: 'open' });
 				reframedShadowRoot.appendChild(wfDocumentElement);
+				if (fragmentFallback) {
+					const hideSecondElementStyle = document.createElement('style');
+					hideSecondElementStyle.innerHTML = `
+					wf-document:not(:has(.show-fragment)) {
+						> :not(:first-child) {
+							display: none;
+						}
+					}
+
+					wf-document:has(.show-fragment) {
+						> :first-child {
+							display: none;
+						}
+					}
+					`;
+					wfDocumentElement.innerHTML = fragmentFallback;
+					wfDocumentElement.appendChild(hideSecondElementStyle);
+					fallbackElement = document.getElementById(`fallback-${fragmentId}`);
+				}
 			} else {
 				reframedShadowRoot = this.shadowRoot;
 				wfDocumentElement = reframedShadowRoot.querySelector('wf-document')!;
